@@ -40,6 +40,9 @@ jobs:
       - name: Compile
         run: npm run compile
 
+      - name: Unit tests
+        run: npm test
+
       - name: Production dependency audit
         run: npm audit --omit=dev
 

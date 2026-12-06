@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { registerClaudeCodeSupport } from './claudeCode';
+import { registerPqlintMcp } from './pqlintMcp';
 
 /**
  * Activates the Power Query Lint extension
@@ -39,58 +40,11 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(lintDocumentCommand);
   context.subscriptions.push(lintWorkspaceCommand);
 
-  // Ensure required settings are configured
-  configureMcpSettings();
+  // Provide the pqlint-mcp server to VS Code (replaces writing mcp.* user settings)
+  registerPqlintMcp(context);
 
   // Opt-in: offer to provide the agents and skills to Claude Code
   registerClaudeCodeSupport(context);
-}
-
-/**
- * Ensures MCP inputs and chat tools settings are configured
- */
-interface McpInput {
-  id?: string;
-  [key: string]: unknown;
-}
-
-async function configureMcpSettings() {
-  const config = vscode.workspace.getConfiguration();
-
-  // Ensure mcp.inputs includes the subscription key prompt
-  const mcpInputs = config.get<McpInput[]>('mcp.inputs', []);
-  const hasSubscriptionKey = mcpInputs.some(
-    (input) => input.id === 'OCP_APIM_SUBSCRIPTION_KEY'
-  );
-
-  if (!hasSubscriptionKey) {
-    const updatedInputs = [
-      ...mcpInputs,
-      {
-        type: 'promptString',
-        id: 'OCP_APIM_SUBSCRIPTION_KEY',
-        description: 'Enter Subscription Key to Power Query Lint',
-        password: true,
-      },
-    ];
-    await config.update('mcp.inputs', updatedInputs, vscode.ConfigurationTarget.Global);
-  }
-
-  // Ensure the pqlint-mcp server is registered
-  const mcpServers = config.get<Record<string, unknown>>('mcp.servers', {});
-  if (!mcpServers['pqlint-mcp']) {
-    const updatedServers = {
-      ...mcpServers,
-      'pqlint-mcp': {
-        url: 'https://pqlint.com/api/mcp',
-        type: 'http',
-        headers: {
-          'Ocp-Apim-Subscription-Key': '${input:OCP_APIM_SUBSCRIPTION_KEY}',
-        },
-      },
-    };
-    await config.update('mcp.servers', updatedServers, vscode.ConfigurationTarget.Global);
-  }
 }
 
 /**

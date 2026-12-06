@@ -6,7 +6,7 @@
   "publisher": "ClientFirstTechnologies",
   "icon": "images/icon.jpg",
   "engines": {
-    "vscode": "^1.99.0"
+    "vscode": "^1.101.0"
   },
   "extensionDependencies": [
     "github.copilot-chat"
@@ -35,6 +35,12 @@
         "path": "resources/agents/power-query-tester.sudo.md"
       }
     ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "powerQueryLint.servers",
+        "label": "Power Query Lint MCP Server"
+      }
+    ],
     "chatSkills": [
       {
         "path": "skills/pql-assert/SKILL.md"
@@ -54,6 +60,14 @@
       {
         "command": "powerquery-lint.lintWorkspace",
         "title": "Power Query: Lint Workspace"
+      },
+      {
+        "command": "powerquery-lint.setSubscriptionKey",
+        "title": "Power Query: Set Subscription Key"
+      },
+      {
+        "command": "powerquery-lint.clearSubscriptionKey",
+        "title": "Power Query: Clear Subscription Key"
       },
       {
         "command": "powerquery-lint.enableClaudeCode",
@@ -97,6 +111,7 @@
   "scripts": {
     "vscode:prepublish": "npm run build:agents && npm run compile",
     "build:agents": "node scripts/build-agents.js",
+    "test": "node --test dist/pqlintMcpConfig.test.js",
     "check:agents": "node scripts/build-agents.js --check",
     "check:versions": "node scripts/check-versions.js",
     "check:names": "node scripts/check-test-names.js",

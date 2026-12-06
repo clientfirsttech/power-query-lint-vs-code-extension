@@ -20,3 +20,5 @@ scripts/**
 .versionrc.json
 agent-src/**
 docs/**
+dist/**/*.test.js
+dist/**/*.test.js.map

@@ -45,7 +45,7 @@ Requires Node.js (for `npx`) and, for test execution, the `pql-test` CLI (see th
 
 ### Prerequisites (VS Code)
 
-- Visual Studio Code 1.99.0 or higher
+- Visual Studio Code 1.101.0 or higher
 - [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) extension (required dependency)
 - [Power BI Model MCP](https://marketplace.visualstudio.com/items?itemName=analysis-services.powerbi-modeling-mcp) extension — provides MCP tools for connecting to and querying Power BI Desktop, Analysis Services, and Fabric semantic models
 
@@ -69,7 +69,14 @@ This extension contributes two GitHub Copilot agents:
 
 ### MCP Configuration
 
-MCP tools are defined remotely and configured via the `mcp.json` file in the extension root. No local MCP server setup is required. In Claude Code, the plugin ships its own MCP configuration.
+The extension provides the `pqlint-mcp` server to VS Code itself, as an extension-provided MCP server, so it appears for GitHub Copilot without editing any `mcp.json` or settings file. No local MCP server setup is required.
+
+The server needs your Power Query Lint subscription key. Provide it either way:
+
+- Set the `OCP_APIM_SUBSCRIPTION_KEY` environment variable before starting VS Code. It takes priority over the stored key.
+- Or start the server and enter the key when prompted. It is stored in VS Code's secret storage. Use `Power Query: Set Subscription Key` to change it and `Power Query: Clear Subscription Key` to remove it.
+
+Earlier versions wrote a `pqlint-mcp` entry to your VS Code settings or `mcp.json`. If you still have one, remove it so the server is not listed twice. In Claude Code, the plugin ships its own MCP configuration.
 
 ## Extension Settings
 
