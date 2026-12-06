@@ -61,13 +61,33 @@ The local Claude Code log shows `Plugin MCP server error - mcp-config-invalid: .
 
 ## Not covered
 
-- `contributes.chatAgents`, `contributes.chatSkills` and `extensionDependencies: github.copilot-chat` in [package.json](../package.json) were not checked against 1.149.
+- `extensionDependencies: github.copilot-chat` in [package.json](../package.json) was not checked against 1.149. (`chatAgents` and `chatSkills` were: both are still contribution points.)
 - No reproduction in the Extension Development Host yet. The Copilot harness behavior in findings 2 and 3 comes from documentation.
+
+## Fix status
+
+Implemented on this branch (2026-12-06):
+
+| Finding | Change |
+|---|---|
+| 1 | `configureMcpSettings()` removed. Nothing writes `mcp.*` user settings any more. |
+| 2, 4 | New [src/pqlintMcp.ts](../src/pqlintMcp.ts) registers an extension-provided server through `vscode.lm.registerMcpServerDefinitionProvider`, declared under `contributes.mcpServerDefinitionProviders`. The key comes from `OCP_APIM_SUBSCRIPTION_KEY` or SecretStorage and is requested when the server starts, so there is no `${input:...}`. Commands `Power Query: Set Subscription Key` and `Clear Subscription Key` manage the stored key. |
+| 3 | Not changed yet. The server is registered with the label `pqlint-mcp`, so the `pqlint-mcp/*` agent entry should now match. The Power BI server name is still unresolved. |
+| 5 | README now documents the key setup. |
+
+Checked against the installed VS Code 1.149 bundle: the `mcpServerDefinitionProviders` contribution point and the provider API exist, and `chatAgents` and `chatSkills` are still valid contribution points. Lint, compile and 5 unit tests pass (`npm test`, now also in CI). `engines.vscode` is raised to `^1.101.0`, the version I believe introduced this API; confirm before release.
+
+**Still unverified, needs an interactive run:**
+
+- That an extension-provided server with a start-time key stays eligible for forwarding to Copilot-harness sessions. The docs say eligible extension-provided definitions can be forwarded and list `${input:...}`, `${command:...}`, `envFile`, `dev` and `sandboxEnabled` as exclusions; they do not say whether a resolved header is acceptable. If it is not, fall back to writing `~/.copilot/mcp-config.json` with `${OCP_APIM_SUBSCRIPTION_KEY}`.
+- Whether the tool set name is `pqlint-mcp` (the definition label) in the tool picker and for `pqlint-mcp/*` in agent files.
+- Behavior when a user's own `mcp.json` still defines `pqlint-mcp` (the README now tells users to remove it). The log shows VS Code resolves same-named servers by overwriting, with a warning.
+- The Power BI server name for `powerbi-modeling-mcp/*` (finding 3).
 
 ## Proposed next steps
 
-1. Reproduce in the Extension Development Host on 1.149: confirm the `config.update` rejection (finding 1), then open a Copilot session and list the tools the agents see (findings 2 and 3).
-2. Replace `configureMcpSettings()`. Candidate design: write `pqlint-mcp` to `~/.copilot/mcp-config.json` using `${OCP_APIM_SUBSCRIPTION_KEY}` (merge, never overwrite the user's file), or contribute an `mcpServerDefinitionProviders` entry that takes the key from `SecretStorage`. Decide after step 1.
+1. Run the extension in the Extension Development Host on 1.149 and open a Copilot session. Confirm `pqlint-mcp` and its tools are listed, a call succeeds, and the key prompt appears once (the unverified items above).
+2. If forwarding fails, switch to writing `~/.copilot/mcp-config.json` with `${OCP_APIM_SUBSCRIPTION_KEY}` (merge, never overwrite the user's file).
 3. Align the agent `tools:` names with the names VS Code actually assigns to the Power BI server, and regenerate with `npm run build:agents`.
-4. Update the README MCP section (it currently says MCP is configured through `mcp.json` in the extension root).
-5. Plan for the Local harness removal in February 2027.
+4. Plan for the Local harness removal in February 2027.
+5. `pql-webapp-ts` must change to match: see `tasks/vscode-copilot-mcp-epic.md` on its `development` branch.
