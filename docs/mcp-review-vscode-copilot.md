@@ -4,7 +4,7 @@ Reviewed 2026-12-06 on branch `dev/review-vscode-copilot-mcp` against VS Code 1.
 
 **Question:** did MCP configuration change in GitHub Copilot / VS Code in a way that breaks this extension?
 
-**Short answer:** yes, in two places. Neither fix has been applied yet; this document is the evidence and the proposed direction.
+**Short answer:** yes, in three places (findings 1, 2 and 6). Fixes are on this branch; see Fix status.
 
 ## How to read the confidence labels
 
@@ -59,6 +59,20 @@ The extension has no `mcpServerDefinitionProviders` contribution and no `vscode.
 
 The local Claude Code log shows `Plugin MCP server error - mcp-config-invalid: ... Missing environment variables: OCP_APIM_SUBSCRIPTION_KEY` for `pqlint-mcp` when the variable is unset. The server still reported "connected", so tools are listed but calls will not authenticate. This is not a regression, but the README should say the variable must be set before launching Claude Code.
 
+### 6. The extension could not activate without a separate `github.copilot-chat` extension (Verified here, headless run on 1.149)
+
+[package.json](../package.json) declared `extensionDependencies: ["github.copilot-chat"]`. In current VS Code, Copilot Chat is built in and is not always present as an installed extension.
+
+A headless run on VS Code 1.149 with a clean profile (extension host test, version 1.3.0 before the fix):
+
+- `GitHub.copilot-chat` was not an installed extension.
+- `activate()` failed with `Cannot activate the 'Power Query Lint' extension because it depends on unknown extension 'github.copilot-chat'`.
+- `isActive` still reported `true`, but no `powerquery-lint.*` command was registered, so none of the extension's code ran: no MCP registration, no Claude Code prompt.
+
+A second window opened with the new Agent Host chat (`agent-host-copilotcli` sessions) also never activated the Copilot Chat extension or this one. This is the likeliest reason MCP "stopped working" in several setups at once, because it needs no MCP change at all: the extension was simply off. In a window where Copilot Chat does activate, as in the reviewer's normal windows, the extension still worked, which is why it was not seen everywhere.
+
+**Fixed:** `extensionDependencies` removed. The same headless run now reports `forcedActivation: ok` and registers all six commands. Nothing in `src/` imports Copilot Chat.
+
 ## Not covered
 
 - `extensionDependencies: github.copilot-chat` in [package.json](../package.json) was not checked against 1.149. (`chatAgents` and `chatSkills` were: both are still contribution points.)
@@ -74,6 +88,7 @@ Implemented on this branch (2026-12-06):
 | 2, 4 | New [src/pqlintMcp.ts](../src/pqlintMcp.ts) registers an extension-provided server through `vscode.lm.registerMcpServerDefinitionProvider`, declared under `contributes.mcpServerDefinitionProviders`. The key comes from `OCP_APIM_SUBSCRIPTION_KEY` or SecretStorage and is requested when the server starts, so there is no `${input:...}`. Commands `Power Query: Set Subscription Key` and `Clear Subscription Key` manage the stored key. |
 | 3 | Not changed yet. The server is registered with the label `pqlint-mcp`, so the `pqlint-mcp/*` agent entry should now match. The Power BI server name is still unresolved. |
 | 5 | README now documents the key setup. |
+| 6 | `extensionDependencies` removed. Verified with a headless extension-host run on 1.149: activates, all six commands register. |
 
 Checked against the installed VS Code 1.149 bundle: the `mcpServerDefinitionProviders` contribution point and the provider API exist, and `chatAgents` and `chatSkills` are still valid contribution points. Lint, compile and 5 unit tests pass (`npm test`, now also in CI). `engines.vscode` is raised to `^1.101.0`, the version I believe introduced this API; confirm before release.
 

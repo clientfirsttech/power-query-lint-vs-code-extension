@@ -46,7 +46,7 @@ Requires Node.js (for `npx`) and, for test execution, the `pql-test` CLI (see th
 ### Prerequisites (VS Code)
 
 - Visual Studio Code 1.101.0 or higher
-- [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) extension (required dependency)
+- GitHub Copilot (built into current VS Code; older versions need the [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) extension)
 - [Power BI Model MCP](https://marketplace.visualstudio.com/items?itemName=analysis-services.powerbi-modeling-mcp) extension — provides MCP tools for connecting to and querying Power BI Desktop, Analysis Services, and Fabric semantic models
 
 ## Usage
