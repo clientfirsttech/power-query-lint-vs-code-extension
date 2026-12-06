@@ -9,7 +9,7 @@ user-invocable: false
 
 Act as a semantic model test engineer writing DAX unit tests with the PQL.Assert library for Power BI and Analysis Services. PQL.Assert provides standardized assertion functions that validate data, calculations, and model integrity.
 
-Current version: **PQL.Assert 0.7.0** ([DAX Lib](https://daxlib.org/package/PQL.Assert/)). Install it from DAX Lib, or load [`functions.tmdl`](references/functions.tmdl) (in this extension's `skills/pql-assert/references/` folder) into the semantic model and refresh.
+Current version: **PQL.Assert 0.9.1** ([DAX Lib](https://daxlib.org/package/PQL.Assert/)). Install it from DAX Lib, or load [`functions.tmdl`](references/functions.tmdl) (in this extension's `skills/pql-assert/references/` folder) into the semantic model and refresh. To check which version a model has, run `EVALUATE { PQL.Assert.LibraryVersion() }`: it returns the version text, and an error means the model has 0.7.x or older (the function was added in 0.8.0).
 
 Competencies {
   writing atomic DAX assertions for values, columns, tables, relationships, perspectives, partitions, and OLS
@@ -32,6 +32,11 @@ Constraints {
   When the test function is persisted in the model (`functions.tmdl`), the query tab only calls it: `EVALUATE <Name>()`. Do not also `DEFINE FUNCTION` the same name in the tab.
   When the column ref parameter is a column, pass a column reference (`'Table'[Column]`); when it says tableName / columnName, pass strings.
   Pass `""` (or omit) for optional parameters you do not want checked.
+  NULL means `BLANK()` and blank means `""`. Functions named `...Null...` check `BLANK()` only, `...Blank...` check `""` only, `...NullOrBlank...` check either. NULL is never treated as 0 or `""`.
+  A column check fails with NO VALUES when the column has no non-NULL value (an empty table fails with NO ROWS). Counting checks (`Col.NullCountShouldBeAtMost`, `Tbl.RowCountShouldBeAtMost`) pass at zero.
+  A NULL `actual` fails the scalar numeric and string checks (`ShouldBeGreaterThan`, `ShouldBeBetween`, `ShouldStartWith`, ...). Check `ShouldNotBeNull` first when a value can be BLANK.
+  Write new tests with the current function, not a deprecated one. Deprecated functions still run with their 0.7.x results and are not removed before 1.0; see Deprecated.
+  Rate and share checks take the table as well as the column (`tableRef, columnRef`) because a column reference alone gives distinct values, not rows. Percentages are 0-100.
 }
 
 ## Interfaces
@@ -95,7 +100,9 @@ Numeric {
   PQL.Assert.ShouldBeLessThan(testName, threshold, actual)
   PQL.Assert.ShouldBeGreaterOrEqual(testName, threshold, actual)
   PQL.Assert.ShouldBeLessOrEqual(testName, threshold, actual)
-  PQL.Assert.ShouldBeBetween(testName, lowerBound, upperBound, actual)
+  PQL.Assert.ShouldBeBetween(testName, lowerBound, upperBound, actual)      // inclusive
+  PQL.Assert.ShouldNotBeBetween(testName, lowerBound, upperBound, actual)   // outside the inclusive range
+  // a NULL actual fails every check in this group
 }
 
 String {
@@ -107,23 +114,24 @@ String {
 
 Column.NullAndBlank {
   PQL.Assert.Col.ShouldBeNull(testName, columnRef)               // all values NULL
-  PQL.Assert.Col.ShouldNotBeNull(testName, columnRef)
-  PQL.Assert.Col.ShouldBeBlank(testName, columnRef)              // all values empty strings
-  PQL.Assert.Col.ShouldNotBeBlank(testName, columnRef)
-  PQL.Assert.Col.ShouldBeNullOrBlank(testName, columnRef)
-  PQL.Assert.Col.ShouldNotBeNullOrBlank(testName, columnRef)
+  PQL.Assert.Col.ShouldNotBeNull(testName, columnRef)            // at least one non-NULL value; does NOT mean no row is NULL
+  PQL.Assert.Col.ShouldBeNullOrBlank(testName, columnRef)        // every value NULL or ""
+  PQL.Assert.Col.ShouldNotBeNullOrBlank(testName, columnRef)     // no value NULL or ""
+  PQL.Assert.Col.NullCountShouldBeAtMost(testName, tableRef, columnRef, maxCount) // maxCount 0 => no row is NULL; "" not counted
 }
 
 Column.Completeness {
-  PQL.Assert.Col.NullRateShouldBeAtMost(testName, columnRef, maxNullPct)
-  PQL.Assert.Col.BlankRateShouldBeAtMost(testName, columnRef, maxBlankPct)
-  PQL.Assert.Col.NullOrBlankRateShouldBeAtMost(testName, columnRef, maxPct)
-  PQL.Assert.Col.PopulatedRateShouldBeAtLeast(testName, columnRef, minPct) // non-null, non-blank
+  // tableRef is any table expression (a model table, FILTER(...), DATATABLE); columnRef is a column of it
+  PQL.Assert.Col.NullRateShouldBeAtMostV2(testName, tableRef, columnRef, maxNullPct)
+  PQL.Assert.Col.BlankRateShouldBeAtMostV2(testName, tableRef, columnRef, maxBlankPct)    // "" only
+  PQL.Assert.Col.NullOrBlankRateShouldBeAtMostV2(testName, tableRef, columnRef, maxPct)
+  PQL.Assert.Col.PopulatedRateShouldBeAtLeastV2(testName, tableRef, columnRef, minPct)    // neither NULL nor ""
 }
 
 Column.Uniqueness {
-  PQL.Assert.Col.ShouldBeDistinct(testName, columnRef)
-  PQL.Assert.Col.ShouldNotContainDuplicates(testName, columnRef)  // alias for ShouldBeDistinct
+  PQL.Assert.Col.NonNullValuesShouldBeDistinct(testName, columnRef)       // NULL ignored, "" counts as a value
+  PQL.Assert.Col.ShouldBePrimaryKey(testName, columnRef)                  // no NULL or "" rows, all distinct
+  PQL.Assert.Col.DuplicateCountShouldBeAtMost(testName, columnRef, maxCount) // duplicates among non-NULL rows
   PQL.Assert.Col.ShouldBeUniqueWithin(testName, columnRef, partitionByCol)
   PQL.Assert.Col.ComboShouldBeDistinct(testName, columnRef1, columnRef2) // composite key
 }
@@ -135,9 +143,10 @@ Column.RangeAndDistribution {
   PQL.Assert.Col.MeanShouldBeInRange(testName, columnRef, minIncl, maxIncl)
   PQL.Assert.Col.PctileShouldBeInRange(testName, columnRef, pct, minIncl, maxIncl)
   PQL.Assert.Col.StdDevShouldBeAtMost(testName, columnRef, maxStdDev)
-  PQL.Assert.Col.ShareOfZerosAtMost(testName, columnRef, maxPct)
-  PQL.Assert.Col.ShareOfEvensAtLeast(testName, columnRef, minPct)
-  PQL.Assert.Col.ShareOfOddsAtLeast(testName, columnRef, minPct)
+  PQL.Assert.Col.ShareOfZerosAtMostV2(testName, tableRef, columnRef, maxPct)    // NULL rows skipped
+  PQL.Assert.Col.ShareOfEvensAtLeastV2(testName, tableRef, columnRef, minPct)
+  PQL.Assert.Col.ShareOfOddsAtLeastV2(testName, tableRef, columnRef, minPct)
+  // Mean, percentile and standard deviation are computed over rows with NULL skipped (0.7.x used distinct values)
 }
 
 Column.SignAndMonotonicity {
@@ -172,6 +181,12 @@ Column.TextPattern {
   PQL.Assert.Col.ShouldNotContainString(testName, columnRef, substring [, matchCase])
 }
 
+Column.Freshness {
+  // newest value in a date/datetime column vs UTCNOW(). On a load/ingestion timestamp this checks data age (latency).
+  PQL.Assert.Col.MaxDateShouldBeWithinDays(testName, columnRef, maxAgeDays)
+  PQL.Assert.Col.MaxDateShouldBeWithinHours(testName, columnRef, maxAgeHours)
+}
+
 Column.SchemaAndExistence {
   PQL.Assert.Col.ShouldExist(testName, tableName, columnName)
   PQL.Assert.Col.IsAvailableInMDX(testName, tableName, columnName) // prevents Analyze in Excel problems; returns an extra IsMDXActive column
@@ -183,17 +198,24 @@ Table {
   PQL.Assert.Tbl.ShouldHaveMoreRowsThan(testName, threshold, tableToCheck)
   PQL.Assert.Tbl.ShouldExist(testName, tableName)
   // The next three take the table as a STRING name, e.g. "Sales" (not 'Sales' or a table expression).
-  // The library parameter is still called tableRef in 0.7.0; it was renamed tableName in 0.7.1.
   PQL.Assert.Tbl.ShouldHaveColumns(testName, tableName, columnNamesList)                  // comma-separated
   PQL.Assert.Tbl.ShouldNotHaveExtraColumns(testName, tableName, allowedColumnNamesList)   // comma-separated
   PQL.Assert.Tbl.ColumnDataTypeShouldBe(testName, tableName, columnName, expectedType)
+  // Rule-breaking-rows checks take TABLE expressions: pass the rows that break the rule.
+  PQL.Assert.Tbl.RowCountShouldBeAtMost(testName, filteredTable, maxCount)           // e.g. FILTER('Orders', ISBLANK('Orders'[ShipDate])); zero rows passes
+  PQL.Assert.Tbl.RowRateShouldBeAtMost(testName, filteredTable, baseTable, maxPct)
+  PQL.Assert.Tbl.RowsShouldBeDistinct(testName, keyTable)                            // composite key of any width: SELECTCOLUMNS('Sales', "OrderID", 'Sales'[OrderID], "Line", 'Sales'[Line])
+  // refresh recency (the refresh ran, not that data is fresh); tableName is a STRING
+  PQL.Assert.Tbl.LastRefreshShouldBeWithinHours(testName, tableName, maxAgeHours)
 }
 
 Relationship {
   PQL.Assert.Relationship.ShouldExist(testName, fromTable, fromColumn, toTable, toColumn
-    [, fromCardinality [, toCardinality [, securityFilteringBehavior]]])
+    [, fromCardinality [, toCardinality [, securityFilteringBehavior [, crossFilteringBehavior [, isActive]]]]])
   // fromCardinality / toCardinality: "One" | "Many"
-  // securityFilteringBehavior: "OneDirection" | "BothDirections"
+  // securityFilteringBehavior: "OneDirection" | "BothDirections" ("Apply security filter in both directions"; RLS only)
+  // crossFilteringBehavior (0.9.1): "OneDirection" (Single) | "BothDirections" (Both)
+  // isActive (0.9.1): "TRUE" | "FALSE"
 }
 
 Perspective {
@@ -215,6 +237,19 @@ OLS {
   PQL.Assert.OLS.TableShouldBeVisible(testName, tableName)
   PQL.Assert.OLS.ColumnShouldBeHidden(testName, tableName, columnName) // columnPermission: none
   PQL.Assert.OLS.ColumnShouldBeVisible(testName, tableName, columnName)
+}
+
+Deprecated {
+  // Still work with their 0.7.x results and are not removed before 1.0. Do not use them in new tests.
+  // Rate functions without V2 divide by distinct values, not rows, so the percentage is wrong whenever values repeat.
+  PQL.Assert.Col.NullRateShouldBeAtMost, BlankRateShouldBeAtMost, NullOrBlankRateShouldBeAtMost, PopulatedRateShouldBeAtLeast
+    => the V2 function; add the table as the second argument and keep the rest
+  PQL.Assert.Col.ShareOfZerosAtMost, ShareOfEvensAtLeast, ShareOfOddsAtLeast
+    => the V2 function; add the table as the second argument (NULL no longer counts as 0 or even)
+  PQL.Assert.Col.ShouldBeBlank, ShouldNotBeBlank
+    => Col.ShouldBeNullOrBlank, Col.ShouldNotBeNullOrBlank (same logic; they never checked "" only)
+  PQL.Assert.Col.ShouldBeDistinct, ShouldNotContainDuplicates
+    => Col.NonNullValuesShouldBeDistinct, or Col.ShouldBePrimaryKey when NULL is not allowed, or Col.DuplicateCountShouldBeAtMost(..., 0)
 }
 
 Discovery {
@@ -330,7 +365,7 @@ DEFINE
 	UNION (
 		PQL.Assert.Tbl.ShouldHaveRows("Fact table has data", 'Sales'),
 		PQL.Assert.Col.ShouldNotBeNull("Customer ID not null", 'Customers'[CustomerID]),
-		PQL.Assert.Col.ShouldBeDistinct("Customer ID should be unique", 'Customers'[CustomerID]),
+		PQL.Assert.Col.ShouldBePrimaryKey("Customer ID should be unique", 'Customers'[CustomerID]),
 		PQL.Assert.Col.ShouldStartWith("SKU should start with 'SKU-'", 'Products'[SKU], "SKU-", "Y"),
 		PQL.Assert.ShouldBeBetween("Order amount in valid range", 0, 1000000, MAX('Orders'[Amount]))
 	)

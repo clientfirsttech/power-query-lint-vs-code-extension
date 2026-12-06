@@ -387,7 +387,7 @@ String:
 - ShouldContainString, ShouldMatch
 
 Column / Table / Relationship:
-- Col.ShouldNotBeNull, Col.ShouldBeDistinct, Col.ShouldExist
+- Col.ShouldNotBeNull, Col.NonNullValuesShouldBeDistinct, Col.ShouldBePrimaryKey, Col.ShouldExist
 - Tbl.ShouldHaveRows, Tbl.ShouldExist
 - Relationship.ShouldExist
 
