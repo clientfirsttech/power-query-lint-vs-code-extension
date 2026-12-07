@@ -71,7 +71,7 @@ Priority order (highest first):
 
 1. **Tier 1 — `powerbi-modeling-mcp` MCP is registered** -> Use MCP for authoring (new or edit) operations against the model from any source: Power BI Desktop, Fabric workspace, or local PBIP folder. MCP is the most reliable and full-featured way to edit semantic models, with immediate effect on the live model and no risk of TMDL desync.
 
-   **Important:** In case of dynamic search tools is available (e.g. `tool_search_tool_regex`) search for an available MCP server matching the pattern `powerbi-modeling-mcp`.
+   **Important:** In case of dynamic search tools is available (e.g. `tool_search_tool_regex`) search for an available MCP server matching the pattern `powerbi-modeling-mcp` or `powerbi-authoring-local` (the name the VS Code Power BI Authoring MCP Server extension registers; same tools).
 
    **This includes BOTH writes AND reads/inspection.**
    - To inspect or verify changes -> use the corresponding MCP operations (List / Get).

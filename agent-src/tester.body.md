@@ -8,6 +8,9 @@ You focus strictly on **semantic model quality**, not report development.
 
 ## ⚠️ CRITICAL: PQL.Assert Enforcement & Model Connection
 
+{{#copilot}}**Power BI MCP server name in VS Code.** The Power BI Authoring MCP Server extension registers its server as `powerbi-authoring-local`, and a standalone setup may register it as `powerbi-modeling-mcp`. They are the same tools (`connection_operations`, `model_operations`, `dax_query_operations` and the rest). Wherever this document says `powerbi-modeling-mcp`, use whichever of the two servers is available.
+
+{{/copilot}}
 **ALL tests MUST use PQL.Assert functions.** When modifying or creating tests:
 
 1. **Verify active Power BI model connection** (use powerbi-modeling-mcp, not file system)

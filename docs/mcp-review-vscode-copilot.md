@@ -98,7 +98,7 @@ Implemented on this branch (2026-12-06):
 |---|---|
 | 1 | `configureMcpSettings()` removed. Nothing writes `mcp.*` user settings any more. |
 | 2, 4 | New [src/pqlintMcp.ts](../src/pqlintMcp.ts) registers an extension-provided server through `vscode.lm.registerMcpServerDefinitionProvider`, declared under `contributes.mcpServerDefinitionProviders`. The key comes from `OCP_APIM_SUBSCRIPTION_KEY` or SecretStorage and is requested when the server starts, so there is no `${input:...}`. Commands `Power Query: Set Subscription Key` and `Clear Subscription Key` manage the stored key. |
-| 3 | Not changed yet. The server is registered with the label `pqlint-mcp`, so the `pqlint-mcp/*` agent entry should now match. The Power BI server name is still unresolved. |
+| 3 | The Copilot agents now list `powerbi-authoring-local/*` (the name the Power BI extension registers; confirmed in its code and in the VS Code agent host logs) next to `powerbi-modeling-mcp/*` (standalone setups). The Tester's instructions, the `pql-test` skill and the `semantic-model-authoring` skill say the two names are the same tools. The stale `mcp_powerbi-model_` tool prefix is now plain `dax_query_operations`. The Claude Code agents are unchanged, because the plugin starts its own `powerbi-modeling-mcp`. |
 | 5 | README now documents the key setup. |
 | 6 | `extensionDependencies` removed. Verified with a headless extension-host run on 1.149: activates, all six commands register. |
 
@@ -109,7 +109,7 @@ Checked against the installed VS Code 1.149 bundle: the `mcpServerDefinitionProv
 - ~~Forwarding~~ Resolved by finding 7: definitions are forwarded to the agent host, but a start-time key is not used there. 1.3.1 provides the key in the definition. Still to confirm: that the 1.3.1 server connects with a valid key through the agent host.
 - Whether the tool set name is `pqlint-mcp` (the definition label) in the tool picker and for `pqlint-mcp/*` in agent files.
 - Behavior when a user's own `mcp.json` still defines `pqlint-mcp` (the README now tells users to remove it). The log shows VS Code resolves same-named servers by overwriting, with a warning.
-- The Power BI server name for `powerbi-modeling-mcp/*` (finding 3).
+- That VS Code keys the Power BI tool set by the server name `powerbi-authoring-local` for the `tools:` entry. The logs show the server by that name; confirm in the tools picker.
 
 ## Proposed next steps
 

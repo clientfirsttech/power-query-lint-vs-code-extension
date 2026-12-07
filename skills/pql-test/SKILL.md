@@ -22,7 +22,7 @@ Constraints {
   Ask the user before creating a virtual environment or running pip. Never install without their choice.
   Always install into a virtual environment using the venv's own pip. Never use the system Python.
   Look for pql-test in the project `.venv` (`.venv/Scripts/pql-test.exe` or `.venv/bin/pql-test`) before concluding it is missing; the venv is usually not activated.
-  If a connection or install fails, stop and report. Never connect to the local Analysis Services instance directly (msmdsrv, localhost ports, ADOMD.NET, TOM, PowerShell, hand-written XMLA). The only supported routes are the `pql-test` CLI and the powerbi-modeling-mcp tools.
+  If a connection or install fails, stop and report. Never connect to the local Analysis Services instance directly (msmdsrv, localhost ports, ADOMD.NET, TOM, PowerShell, hand-written XMLA). The only supported routes are the `pql-test` CLI and the powerbi-modeling-mcp tools (in VS Code the same tools can be registered by the Power BI Authoring MCP Server extension as `powerbi-authoring-local`).
   Only scan the local filesystem for a model when no workspace is implied by the request.
   Never UNION `PQL.Assert.BP` (5 columns) with standard tests (4 columns). Keep BP suites in their own file. See /pql-assert.
   Never print or log secrets. Prefer `PQL_*` environment variables or stored credentials over `--client-secret`.

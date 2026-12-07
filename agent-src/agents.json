@@ -3,7 +3,7 @@
   "tokens": {
     "copilot": {
       "execute": "execute",
-      "dax_query_operations": "mcp_powerbi-model_dax_query_operations",
+      "dax_query_operations": "dax_query_operations",
       "model_operations": "model_operations",
       "lint_code": "pqlint-mcp lint_code",
       "get_lint_rules": "pqlint-mcp get_lint_rules"
@@ -29,6 +29,7 @@
           "agent",
           "edit",
           "search",
+          "powerbi-authoring-local/*",
           "powerbi-modeling-mcp/*",
           "pqlint-mcp/*"
         ]
@@ -60,6 +61,7 @@
           "edit",
           "search",
           "execute",
+          "powerbi-authoring-local/*",
           "powerbi-modeling-mcp/*"
         ],
         "skills": [

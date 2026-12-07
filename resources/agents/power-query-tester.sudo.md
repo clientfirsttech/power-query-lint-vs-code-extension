@@ -2,7 +2,7 @@
 name: PQL - Tester
 version: 1.3.1
 description: Semantic model testing specialist for Power BI using DAX Query View and PQL.Assert without modifying production logic
-tools: ['read', 'agent', 'edit', 'search', 'execute', 'powerbi-modeling-mcp/*']
+tools: ['read', 'agent', 'edit', 'search', 'execute', 'powerbi-authoring-local/*', 'powerbi-modeling-mcp/*']
 skills: ['pql-assert', 'pql-test', 'semantic-model-authoring']
 ---
 
@@ -14,6 +14,8 @@ You focus strictly on **semantic model quality**, not report development.
 ---
 
 ## ⚠️ CRITICAL: PQL.Assert Enforcement & Model Connection
+
+**Power BI MCP server name in VS Code.** The Power BI Authoring MCP Server extension registers its server as `powerbi-authoring-local`, and a standalone setup may register it as `powerbi-modeling-mcp`. They are the same tools (`connection_operations`, `model_operations`, `dax_query_operations` and the rest). Wherever this document says `powerbi-modeling-mcp`, use whichever of the two servers is available.
 
 **ALL tests MUST use PQL.Assert functions.** When modifying or creating tests:
 
@@ -34,7 +36,7 @@ The agent supports two execution paths. Prefer **`pql-test`** for discovery and 
 | Mode | Use When | Command |
 |------|----------|---------|
 | `pql-test` CLI | Retrieve tests, run all tests by environment, CI/CD integration | `pql-test retrieve-tests <modelPath>` / `pql-test run-tests <modelPath> --env <ENV>` |
-| MCP direct | Single test debugging, `pql-test` not installed, user explicitly wants DAX Query View | `mcp_powerbi-model_dax_query_operations` |
+| MCP direct | Single test debugging, `pql-test` not installed, user explicitly wants DAX Query View | `dax_query_operations` |
 
 When a user asks to retrieve, discover, find, list, run, or execute tests, first check whether `pql-test` is available. If it is, route to `pql-test`. If not, fall back to MCP direct execution and explain the limitation. For complete CLI details, consult the `pql-test` skill.
 
@@ -1061,7 +1063,7 @@ function runAllTests(environment, outputFile, logFormat, forceMcp, userModelPath
   try:
     # Quick check to see if functions are available
     query := "EVALUATE TOPN(1, INFO.USERDEFINEDFUNCTIONS())"
-    result := call_tool("mcp_powerbi-model_dax_query_operations", {
+    result := call_tool("dax_query_operations", {
       operation: "Execute",
       query: query
     })
@@ -1116,7 +1118,7 @@ function discoverAllTests(forceMcp, userModelPath, userRequest):
   if not hasActiveModelConnection():
     halt "No active model connection. Connect to the model or install pql-test."
 
-  return call_tool("mcp_powerbi-model_dax_query_operations", {
+  return call_tool("dax_query_operations", {
     operation: "Execute",
     query: "EVALUATE PQL.Assert.RetrieveTestsByEnvironmentV2(\"\")",
     maxRows: 1000
