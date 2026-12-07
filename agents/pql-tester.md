@@ -1,6 +1,6 @@
 ---
 name: pql-tester
-version: 1.3.1
+version: 1.3.2
 description: Semantic model testing specialist for Power BI using DAX Query View and PQL.Assert without modifying production logic
 tools: Read, Edit, Grep, Glob, Agent, Bash, mcp__plugin_power-query-lint_powerbi-modeling-mcp__*
 ---
