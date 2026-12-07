@@ -74,7 +74,9 @@ The extension provides the `pqlint-mcp` server to VS Code itself, as an extensio
 The server needs your Power Query Lint subscription key. Provide it either way:
 
 - Set the `OCP_APIM_SUBSCRIPTION_KEY` environment variable before starting VS Code. It takes priority over the stored key.
-- Or start the server and enter the key when prompted. It is stored in VS Code's secret storage. Use `Power Query: Set Subscription Key` to change it and `Power Query: Clear Subscription Key` to remove it.
+- Or enter it when VS Code asks on startup (or run `Power Query: Set Subscription Key`). It is stored in VS Code's secret storage. Use `Power Query: Clear Subscription Key` to remove it.
+
+The `pqlint-mcp` server is only offered once a key is available, so it will not appear in the tools list until you have set one.
 
 Earlier versions wrote a `pqlint-mcp` entry to your VS Code settings or `mcp.json`. If you still have one, remove it so the server is not listed twice. In Claude Code, the plugin ships its own MCP configuration.
 

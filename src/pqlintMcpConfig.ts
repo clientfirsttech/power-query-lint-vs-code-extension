@@ -1,7 +1,8 @@
 /** Pure helpers for the pqlint-mcp server definition. No `vscode` import, so they run under `node --test`. */
 
 export const SERVER_LABEL = 'pqlint-mcp';
-export const SERVER_URL = 'https://pqlint.com/api/mcp';
+/** The canonical host. `pqlint.com` answers with a 307 redirect to `www.pqlint.com`, so use the target directly. */
+export const SERVER_URL = 'https://www.pqlint.com/api/mcp';
 export const KEY_HEADER = 'Ocp-Apim-Subscription-Key';
 export const KEY_ENV_VAR = 'OCP_APIM_SUBSCRIPTION_KEY';
 

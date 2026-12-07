@@ -73,6 +73,18 @@ A second window opened with the new Agent Host chat (`agent-host-copilotcli` ses
 
 **Fixed:** `extensionDependencies` removed. The same headless run now reports `forcedActivation: ok` and registers all six commands. Nothing in `src/` imports Copilot Chat.
 
+### 7. Live test of 1.3.0: `Unable to sign in to pqlint-mcp` (Verified here, from the VS Code logs)
+
+The first published pre-release (1.3.0) showed `Failed to fetch authorization server metadata from all attempted URLs` for `pqlint-mcp`.
+
+- The `window4/agentHostMcpServer.*.log` files show that the Copilot agent host did receive the extension-provided definition and tried to start it: `Server 'pqlint-mcp' is starting`, then `requires authentication (https://pqlint.com/api/mcp)`.
+- The agent host starts the definition as provided. It did not call `resolveMcpServerDefinition`, so the start-time key prompt never ran, and the request went out with no `Ocp-Apim-Subscription-Key` header.
+- The server answers a keyless request with a plain `401` JSON-RPC error and no OAuth metadata. VS Code treats any 401 as an authorization challenge, tries OAuth discovery, and reports the error above.
+- This answers the open question about forwarding: extension-provided definitions are forwarded to the Copilot agent host. The key has to be in the definition when it is provided.
+- `pqlint.com` also answers with a 307 redirect to `www.pqlint.com`.
+
+**Fixed in 1.3.1:** the provider returns no server until a key exists (environment variable or SecretStorage), asks for the key with a notification on activation, and refreshes the definition when it is saved. The server URL is now `https://www.pqlint.com/api/mcp`. `resolveMcpServerDefinition` was removed because the agent host does not use it.
+
 ## Not covered
 
 - `extensionDependencies: github.copilot-chat` in [package.json](../package.json) was not checked against 1.149. (`chatAgents` and `chatSkills` were: both are still contribution points.)
@@ -94,7 +106,7 @@ Checked against the installed VS Code 1.149 bundle: the `mcpServerDefinitionProv
 
 **Still unverified, needs an interactive run:**
 
-- That an extension-provided server with a start-time key stays eligible for forwarding to Copilot-harness sessions. The docs say eligible extension-provided definitions can be forwarded and list `${input:...}`, `${command:...}`, `envFile`, `dev` and `sandboxEnabled` as exclusions; they do not say whether a resolved header is acceptable. If it is not, fall back to writing `~/.copilot/mcp-config.json` with `${OCP_APIM_SUBSCRIPTION_KEY}`.
+- ~~Forwarding~~ Resolved by finding 7: definitions are forwarded to the agent host, but a start-time key is not used there. 1.3.1 provides the key in the definition. Still to confirm: that the 1.3.1 server connects with a valid key through the agent host.
 - Whether the tool set name is `pqlint-mcp` (the definition label) in the tool picker and for `pqlint-mcp/*` in agent files.
 - Behavior when a user's own `mcp.json` still defines `pqlint-mcp` (the README now tells users to remove it). The log shows VS Code resolves same-named servers by overwriting, with a warning.
 - The Power BI server name for `powerbi-modeling-mcp/*` (finding 3).

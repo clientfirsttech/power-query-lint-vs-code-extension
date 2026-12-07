@@ -1,6 +1,6 @@
 ---
 name: pql-linter
-version: 1.3.0
+version: 1.3.1
 description: Lints and fixes Power Query M code and TMDL code using the PQ Lint rule engine. Identifies best practice violations and potential issues, then applies automated fixes using AI-driven fix instructions.
 tools: Read, Edit, Grep, Glob, Agent, mcp__plugin_power-query-lint_powerbi-modeling-mcp__*, mcp__plugin_power-query-lint_pqlint-mcp__*
 ---
