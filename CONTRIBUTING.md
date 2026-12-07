@@ -62,10 +62,16 @@ power-query-lint-vs-code-extension/
 npm run compile    # Compile TypeScript
 npm run watch      # Watch mode for development
 npm run lint       # Run ESLint
+npm test           # Unit tests (compiles first)
+npm run test:host  # Launch VS Code and check the extension activates (downloads VS Code; needs a display)
 npm run package    # Create VSIX package
 ```
 
 ## Testing
+
+`npm test` runs the unit tests. `npm run test:host` starts a real VS Code with a clean profile and no other extensions, loads this extension, and checks that it activates and registers its commands and MCP provider. It catches problems lint and unit tests cannot, such as a dependency on an extension that is not installed. It needs a display; on Linux run it as `xvfb-run -a npm run test:host`. Set `VSCODE_TEST_VERSION` (for example `insiders` or `1.101.0`) to test another VS Code version.
+
+To try the extension by hand:
 
 1. Open the project in VS Code
 2. Press `F5` to launch the Extension Development Host

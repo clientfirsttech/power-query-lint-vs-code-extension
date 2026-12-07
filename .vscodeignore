@@ -22,3 +22,4 @@ agent-src/**
 docs/**
 dist/**/*.test.js
 dist/**/*.test.js.map
+test/**

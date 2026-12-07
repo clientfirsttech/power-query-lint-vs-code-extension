@@ -49,6 +49,25 @@ jobs:
       - name: Package contents
         run: npx vsce ls
 
+  activation:
+    name: Extension activates in VS Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compile
+        run: npm run compile
+
+      - name: Activation test (clean profile, no Copilot Chat extension)
+        run: xvfb-run -a npm run test:host
+
   claude-plugin:
     name: Validate Claude Code plugin
     runs-on: ubuntu-latest
