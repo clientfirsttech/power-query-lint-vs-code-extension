@@ -1,6 +1,6 @@
 ---
 name: pql-assert
-version: 1.3.2
+version: 1.4.0
 description: PQL.Assert DAX unit testing library documentation. Use when writing, understanding, or debugging DAX-based unit tests for Power BI and Analysis Services semantic models. Covers assertion functions for values, columns, tables, relationships, best practices, test discovery, environment governance, and function name validation against reserved DAX words.
 user-invocable: false
 ---

@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.4.0](https://github.com/clientfirsttech/power-query-lint-vs-code-extension/compare/v1.2.1...v1.4.0) (2026-12-07)
+
+This release also contains the work from the 1.3.x pre-releases.
+
+### Bug Fixes
+
+* **activation:** drop the `github.copilot-chat` extension dependency. Copilot Chat is built into current VS Code and is not always an installed extension, so the extension could fail to activate (`depends on unknown extension 'github.copilot-chat'`) and register nothing.
+* **mcp:** provide `pqlint-mcp` to GitHub Copilot as an extension-provided MCP server. The extension no longer writes `mcp.servers` and `mcp.inputs` to user settings: VS Code no longer registers those settings, and the default Copilot harness does not forward `${input:...}` definitions.
+* **mcp:** offer the server only once a subscription key exists (from `OCP_APIM_SUBSCRIPTION_KEY` or VS Code secret storage) and ask for it on startup. Without a key the server answered 401, which VS Code reported as "Unable to sign in to pqlint-mcp".
+* **mcp:** use the canonical `www.pqlint.com` host instead of the redirect from `pqlint.com`.
+* **agents:** the Copilot agents list `powerbi-authoring-local/*`, the name the Power BI Authoring MCP Server extension registers, so the Power BI tools are available to the Linter and Tester.
+
+### Features
+
+* **commands:** `Power Query: Set Subscription Key` and `Power Query: Clear Subscription Key`.
+* **pql-assert:** update the bundled PQL.Assert library, skill and Tester agent to 0.9.1 (0.8.0 NULL handling changes, rate and share functions, `LibraryVersion()`, deprecated 0.7.x functions).
+
+### Other
+
+* VS Code 1.101.0 or higher is required (the extension MCP server API). Checked on 1.101.0 and on current stable.
+* Add unit tests and a headless activation test (`npm run test:host`) to CI.
+* If you configured `pqlint-mcp` yourself in `mcp.json` or settings for an earlier version, remove it so the server is not listed twice.
+
 ### [1.1.7](https://github.com/clientfirsttech/power-query-lint-vs-code-extension/compare/v1.1.6...v1.1.7) (2026-08-17)
 
 
