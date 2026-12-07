@@ -30,7 +30,6 @@
           "edit",
           "search",
           "powerbi-authoring-local/*",
-          "powerbi-modeling-mcp/*",
           "pqlint-mcp/*"
         ]
       },
@@ -61,8 +60,7 @@
           "edit",
           "search",
           "execute",
-          "powerbi-authoring-local/*",
-          "powerbi-modeling-mcp/*"
+          "powerbi-authoring-local/*"
         ],
         "skills": [
           "pql-assert",
